@@ -3,17 +3,17 @@ package main
 import "time"
 
 type User struct {
-	id         int
-	full_name  string
-	email      string
-	country    string
-	created_at time.Time
+	Id         int       `json:"id"`
+	Full_name  string    `json:"full_name"`
+	Email      string    `json:"email"`
+	Country    string    `json:"country"`
+	Created_at time.Time `json:"created_at"`
 }
 
 type Product struct {
 	id         int
 	name       string
-	category   int
+	category   string
 	price      float64
 	stock      int
 	created_at time.Time
