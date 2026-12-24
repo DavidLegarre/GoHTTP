@@ -1,12 +1,14 @@
-CONTAINER ?= mocksql
+CONTAINER ?= mockpg-postgres
+POD ?= pod.yaml
 
 .PHONY: up down logs
 
 up:
-	./scripts/podman-up.sh
+	podman kube play --replace $(POD)
+	podman logs -f $(CONTAINER)
 
 down:
-	podman rm -f $(CONTAINER)
+	podman kube down $(POD)
 
 logs:
 	podman logs -f $(CONTAINER)

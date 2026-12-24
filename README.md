@@ -1,8 +1,8 @@
 # GoHTTP
 
-## Mock SQL Server
+## Mock PostgreSQL
 
-A disposable SQL Server 2022 container with a randomly generated `mockdb`
+A disposable PostgreSQL container with a randomly generated `mockdb`
 database, for developing the Go API against.
 
 ### Start
@@ -10,35 +10,38 @@ database, for developing the Go API against.
 Requires `podman`.
 
 ```bash
-make up       # or ./scripts/podman-up.sh
+make up       # podman kube play --replace pod.yaml, then follow logs
 ```
 
-The script pulls `mcr.microsoft.com/mssql/server:2022-latest` on first run,
-waits for SQL Server, applies `db/schema.sql`, and seeds random data from
-`db/seed.sql`.
+The pod pulls `docker.io/library/postgres:16-alpine` on first run and mounts
+`db/` into PostgreSQL's init directory, so `db/schema.sql` and `db/seed.sql`
+run automatically on a fresh container.
+
+`make up` follows the container logs; `Ctrl-C` stops following while the pod
+keeps running.
 
 ### Connection
 
 | Field    | Value              |
 |----------|--------------------|
 | host     | `localhost`        |
-| port     | `1433`             |
+| port     | `5432`             |
 | database | `mockdb`           |
 | user     | `sa`               |
 | password | `MockSql!2026Pass` |
 
-Example DSN: `sqlserver://sa:MockSql!2026Pass@localhost:1433?database=mockdb&encrypt=disable`
+Example DSN: `postgres://sa:MockSql!2026Pass@localhost:5432/mockdb?sslmode=disable`
 
-Override with env vars: `CONTAINER`, `IMAGE`, `SA_PASSWORD`, `PORT`.
+Override the Go server's connection with `DATABASE_DSN`.
 
 ### Reset / stop
 
 ```bash
-make down     # podman rm -f mocksql
+make down     # podman kube down pod.yaml
 make logs     # follow container logs
 ```
 
-Each launch recreates the container and regenerates all rows. Data is not
+Each launch recreates the pod and regenerates all rows. Data is not
 persisted between runs.
 
 ### Schema
